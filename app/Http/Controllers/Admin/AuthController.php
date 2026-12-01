@@ -3,53 +3,62 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-class AuthController extends Controller
+class CategoryController extends Controller
 {
-    public function index(): View|RedirectResponse
+    public function index(): View
     {
-        if (Auth::guard('admin')->check()) {
-            return redirect()->route('admin.dashboard');
-        }
+        $categories = Category::with('parent')->orderByDesc('id')->get();
 
-        return view('admin.login');
+        return view('admin.categories.index', compact('categories'));
     }
 
-    public function login(Request $request): RedirectResponse
+    public function create(): View
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+        $parents = Category::orderBy('name')->get();
+
+        return view('admin.categories.create', compact('parents'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
-        if (Auth::guard('admin')->attempt($credentials)) {
-            $request->session()->regenerate();
+        Category::create($data);
 
-            return redirect()->intended(route('admin.dashboard'));
-        }
-
-        return back()
-            ->withInput($request->only('email'))
-            ->withErrors([
-                'email' => 'Неверный email или пароль.',
-            ]);
+        return redirect()->route('admin.categories.index')->with('success', 'Категория добавлена.');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function edit(Category $category): View
     {
-        Auth::guard('admin')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $parents = Category::where('id', '!=', $category->id)->orderBy('name')->get();
 
-        return redirect()->route('admin.login');
+        return view('admin.categories.edit', compact('category', 'parents'));
     }
 
-    public function dashboard(): View
+    public function update(Request $request, Category $category): RedirectResponse
     {
-        return view('admin.dashboard');
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'parent_id' => ['nullable', 'integer', 'exists:categories,id', 'not_in:' . $category->id],
+        ]);
+
+        $category->update($data);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Категория обновлена.');
+    }
+
+    public function destroy(Category $category): RedirectResponse
+    {
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')->with('success', 'Категория удалена.');
     }
 }
