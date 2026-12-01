@@ -1,30 +1,84 @@
 @extends('layouts.admin')
 
-@section('title', 'Новая категория')
-@section('page_title', 'Добавить категорию')
+@section('title', 'Новый фильм')
+@section('page_title', 'Добавить фильм')
 
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form action="{{ route('admin.categories.store') }}" method="POST">
+        <form action="{{ route('admin.films.store') }}" method="POST">
             @csrf
             <div class="form-group">
                 <label for="name">Название</label>
                 <input type="text" name="name" id="name" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" required>
                 @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
-            <div class="form-group">
-                <label for="parent_id">Родительская категория</label>
-                <select name="parent_id" id="parent_id" class="form-control @error('parent_id') is-invalid @enderror">
-                    <option value="">Без родителя</option>
-                    @foreach ($parents as $parent)
-                        <option value="{{ $parent->id }}" @selected(old('parent_id') == $parent->id)>{{ $parent->name }}</option>
-                    @endforeach
-                </select>
-                @error('parent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label for="country_id">Страна</label>
+                    <select name="country_id" id="country_id" class="form-control @error('country_id') is-invalid @enderror" required>
+                        <option value="">Выберите страну</option>
+                        @foreach ($countries as $country)
+                            <option value="{{ $country->id }}" @selected(old('country_id') == $country->id)>{{ $country->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('country_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="col-md-3 form-group">
+                    <label for="year_of_issue">Год выпуска</label>
+                    <input type="number" name="year_of_issue" id="year_of_issue" value="{{ old('year_of_issue', date('Y')) }}" class="form-control @error('year_of_issue') is-invalid @enderror" required>
+                    @error('year_of_issue')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="col-md-3 form-group">
+                    <label for="duration">Длительность (мин)</label>
+                    <input type="number" name="duration" id="duration" value="{{ old('duration', 120) }}" class="form-control @error('duration') is-invalid @enderror" required>
+                    @error('duration')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+
+                <div class="col-md-2 form-group">
+                    <label for="age">Возраст (0–21)</label>
+                    <input type="number" name="age" id="age" value="{{ old('age', 16) }}" class="form-control @error('age') is-invalid @enderror" required>
+                    @error('age')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
             </div>
+
+            <div class="form-group">
+                <label for="link_video">Ссылка на видео *</label>
+                <input type="text" name="link_video" id="link_video" value="{{ old('link_video') }}" class="form-control @error('link_video') is-invalid @enderror" required>
+                @error('link_video')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="form-group">
+                <label for="link_img">Ссылка на постер</label>
+                <input type="text" name="link_img" id="link_img" value="{{ old('link_img') }}" class="form-control @error('link_img') is-invalid @enderror">
+                @error('link_img')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="form-group">
+                <label for="link_kinopoisk">Ссылка на Кинопоиск</label>
+                <input type="text" name="link_kinopoisk" id="link_kinopoisk" value="{{ old('link_kinopoisk') }}" class="form-control @error('link_kinopoisk') is-invalid @enderror">
+                @error('link_kinopoisk')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="form-group">
+                <label>Жанры / категории</label>
+                <div class="row">
+                    @foreach ($categories as $category)
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input type="checkbox" name="categories[]" value="{{ $category->id }}" id="cat_{{ $category->id }}" class="form-check-input" @checked(in_array($category->id, old('categories', [])))>
+                                <label for="cat_{{ $category->id }}" class="form-check-label">{{ $category->name }}</label>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
             <button type="submit" class="btn btn-primary">Сохранить</button>
-            <a href="{{ route('admin.categories.index') }}" class="btn btn-secondary">Назад</a>
+            <a href="{{ route('admin.films.index') }}" class="btn btn-secondary">Назад</a>
         </form>
     </div>
 </div>

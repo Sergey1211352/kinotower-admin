@@ -1,9 +1,16 @@
 @extends('layouts.admin')
 
 @section('title', 'Отзывы')
-@section('page_title', 'Модерация отзывов')
+@section('page_title', isset($film) ? 'Отзывы к фильму: ' . $film->name : 'Все отзывы')
 
 @section('content')
+@if (isset($film))
+    <div class="mb-3">
+        <a href="{{ route('admin.reviews.index') }}" class="btn btn-secondary">Все отзывы</a>
+        <a href="{{ route('admin.films.index') }}" class="btn btn-outline-secondary">К фильмам</a>
+    </div>
+@endif
+
 <div class="card">
     <div class="card-body table-responsive p-0">
         <table class="table table-hover">
@@ -12,7 +19,7 @@
                     <th>ID</th>
                     <th>Фильм</th>
                     <th>Пользователь</th>
-                    <th>Текст</th>
+                    <th>Текст отзыва</th>
                     <th>Статус</th>
                     <th class="text-right">Действия</th>
                 </tr>
@@ -28,17 +35,19 @@
                             @if ($review->is_approved)
                                 <span class="badge badge-success">Одобрен</span>
                             @else
-                                <span class="badge badge-warning">На проверке</span>
+                                <span class="badge badge-warning">Не одобрен</span>
                             @endif
                         </td>
                         <td class="text-right text-nowrap">
-                            <form action="{{ route('admin.reviews.toggle-approve', $review) }}" method="POST" class="d-inline">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="btn btn-sm btn-info">
-                                    {{ $review->is_approved ? 'Снять' : 'Одобрить' }}
-                                </button>
-                            </form>
+                            @if (!$review->is_approved)
+                                <form action="{{ route('admin.reviews.approved', $review) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-check"></i> Одобрить
+                                    </button>
+                                </form>
+                            @endif
                             <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" class="d-inline" onsubmit="return confirm('Удалить отзыв?')">
                                 @csrf
                                 @method('DELETE')

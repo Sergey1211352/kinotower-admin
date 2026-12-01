@@ -33,7 +33,7 @@ class CategoryController extends Controller
 
         Category::create($data);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Категория добавлена.');
+        return redirect()->route('admin.categories.index')->with('success', 'Жанр / категория добавлена.');
     }
 
     public function edit(Category $category): View
@@ -52,13 +52,13 @@ class CategoryController extends Controller
 
         $category->update($data);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Категория обновлена.');
+        return redirect()->route('admin.categories.index')->with('success', 'Жанр / категория обновлена.');
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         $category->delete();
 
-        return redirect()->route('admin.categories.index')->with('success', 'Категория удалена.');
+        return redirect()->route('admin.categories.index')->with('success', 'Жанр / категория удалена.');
     }
 }

@@ -57,7 +57,7 @@
                     <li class="nav-item">
                         <a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-list"></i>
-                            <p>Категории</p>
+                            <p>Жанры / Категории</p>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -73,9 +73,15 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('admin.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.reviews.*') || request()->routeIs('admin.films.reviews.*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-comments"></i>
                             <p>Отзывы</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.ratings.index') }}" class="nav-link {{ request()->routeIs('admin.ratings.*') || request()->routeIs('admin.films.ratings.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-star"></i>
+                            <p>Рейтинг</p>
                         </a>
                     </li>
                 </ul>

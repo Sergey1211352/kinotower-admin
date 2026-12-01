@@ -12,11 +12,26 @@ use Illuminate\View\View;
 
 class FilmController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $films = Film::with(['country', 'categories'])->orderByDesc('id')->get();
+        $query = Film::with(['country', 'categories'])->orderByDesc('id');
 
-        return view('admin.films.index', compact('films'));
+        if ($request->filled('country_id')) {
+            $query->where('country_id', $request->integer('country_id'));
+        }
+
+        if ($request->filled('category_id')) {
+            $categoryId = $request->integer('category_id');
+            $query->whereHas('categories', function ($q) use ($categoryId) {
+                $q->where('categories.id', $categoryId);
+            });
+        }
+
+        $films = $query->paginate(10)->withQueryString();
+        $countries = Country::orderBy('name')->get();
+        $categories = Category::orderBy('name')->get();
+
+        return view('admin.films.index', compact('films', 'countries', 'categories'));
     }
 
     public function create(): View
