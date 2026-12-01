@@ -48,8 +48,13 @@ class AuthController extends Controller
         return redirect()->route('admin.login');
     }
 
-    public function dashboard(): View
-    {
-        return view('admin.dashboard');
-    }
+   public function dashboard(): View
+{
+    return view('admin.dashboard', [
+        'filmsCount' => \App\Models\Film::count(),
+        'categoriesCount' => \App\Models\Category::count(),
+        'usersCount' => \App\Models\User::count(),
+        'reviewsCount' => \App\Models\Review::count(),
+    ]);
+}
 }

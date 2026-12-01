@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
             CountrySeeder::class,
             CategorySeeder::class,
             AdminSeeder::class,
+            UserSeeder::class,
+            FilmSeeder::class,
+            ReviewSeeder::class,
+            RatingSeeder::class,
         ]);
     }
 }
